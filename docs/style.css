@@ -72,6 +72,12 @@ a:hover{text-decoration:underline}
 @media print{#printSheet>div:not(:last-child){break-after:page}#printSheet>div{break-inside:avoid}}
 
 /* Embed mode (?embed=1): map and timeline for an iframe. The full page is unchanged. */
+html.embed-pending main{visibility:hidden}
+html.embed-blocked main{display:none!important}
+#embedBlocked{display:none}
+html.embed-blocked #embedBlocked{display:block;position:fixed;z-index:9;top:50%;left:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 32px));margin:0;padding:16px 18px;background:#FAF8F2;border:1px solid #C9C1AB;border-top:3px solid #29251E;border-radius:4px;text-align:center;font-size:15px;line-height:1.5}
+html.embed-blocked #embedBlocked p{margin:.4em 0}
+html.embed-blocked #embedBlocked a{font-weight:600}
 .embed-credit{display:none}
 html.embed .embed-credit{display:block;position:fixed;z-index:8;top:max(8px,env(safe-area-inset-top));left:14px;max-width:min(240px,calc(100vw - 130px));padding:4px 8px;background:#FAF8F2f2;border:1px solid #C9C1AB;border-radius:4px;color:#6E665A;font-size:11px;line-height:1.35;text-align:right;text-decoration:none}
 html.embed .embed-credit:hover,html.embed .embed-credit:focus-visible{color:#A83A29}

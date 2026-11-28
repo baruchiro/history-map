@@ -58,6 +58,8 @@ Sources inspected:
 
 GitHub Pages serves docs/. After approved list changes, rebuild the tracked catalog with `python3 scripts/check_contributions.py lists --out /tmp/catalog-new.json` and copy that reviewed output to docs/site/catalog.json. Catalog rebuild/publish is deliberately a maintainer step, not automatic acceptance of unreviewed data. Run a local HTTP server at docs/ to preview the frontend. No package install or external map service is used.
 
+A framed map loads only when the parent page's origin is listed in [`docs/site/embed-allowlist.json`](docs/site/embed-allowlist.json). Opening the map in a browser tab, including `?embed=1`, is unchanged. To allow a paying customer's site, add that site's origin — scheme and host only, no path or trailing slash — to the `origins` array and publish `docs/`. Example: `https://www.museum.example`. The check reads `location.ancestorOrigins` when the browser provides it, otherwise the referrer origin. A parent page that strips the referrer is denied in browsers without `ancestorOrigins`.
+
 ## Historical territories
 
 An optional year-driven Cliopatria layer covers 3400 BCE to 2024 CE. Boundaries are approximate reconstructions with source date intervals, not annual interpolation. Choose a year directly; no historical-empire preset is presented as an extent claim. See [provenance, limits and reproduction](docs/borders.md). Event lists remain independent of territory data.

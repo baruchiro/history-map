@@ -72,7 +72,21 @@ function setupMapGestures(){
  svg.addEventListener('click',e=>{if(!mapMoved&&!e.target.closest('#pins,#borders'))document.body.classList.toggle('quiet-map');});
  svg.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setZoom(e.deltaY<0?1.15:1/1.15);},{passive:false});
 }
-start();
+async function openMap(){
+ if(typeof HistoryEmbedGate!=='undefined'&&HistoryEmbedGate.isFramed(window)){
+  document.documentElement.classList.add('embed-pending');
+  let allowlist={origins:[]};
+  try{const response=await fetch('site/embed-allowlist.json');if(!response.ok)throw Error();allowlist=await response.json();}catch{allowlist={origins:[]};}
+  if(!HistoryEmbedGate.decide(window,allowlist).allowed){
+   document.documentElement.classList.remove('embed-pending');
+   document.documentElement.classList.add('embed-blocked');
+   return;
+  }
+  document.documentElement.classList.remove('embed-pending');
+ }
+ start();
+}
+openMap();
 
 function setupSettings(){
  const buttons=[...document.querySelectorAll('[data-settings]')];
