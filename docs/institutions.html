@@ -14,15 +14,19 @@
   p,li{overflow-wrap:anywhere}
   ul{padding-inline-start:1.3em}
   li{margin:.45em 0}
-  form{background:#fff;border:1px solid #dce2da;border-radius:18px;padding:20px;margin:18px 0}
+  form{background:#fff;border:1px solid #dce2da;border-radius:18px;padding:20px;margin:18px 0;position:relative}
   label{display:block;font-weight:bold;margin:14px 0 4px}
   input,textarea{width:100%;box-sizing:border-box;font:inherit;padding:11px 12px;border:1px solid #b9c4bb;border-radius:10px;background:#fff;color:inherit}
   textarea{min-height:110px}
   button{font:inherit;font-weight:bold;margin-top:18px;width:100%;padding:13px;border:0;border-radius:12px;background:#176c65;color:#fff;cursor:pointer}
   button:hover,button:focus-visible{background:#0f574f}
+  button:disabled{opacity:.65;cursor:default}
   small{color:#5c6661;display:block;margin-top:4px}
   .note{background:#eef3ee;border-radius:12px;padding:12px 14px;font-size:15px}
+  .status{margin-top:14px}
   .opt{font-weight:normal;color:#626e68}
+  .hp{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+  .hp input,.hp label{width:1px;height:1px;padding:0;border:0;margin:0}
   footer{margin-top:28px}
 </style>
 <main>
@@ -40,8 +44,12 @@
   <p>ההטמעה באתר או בתערוכה נעשית בתיאום וכוללת קרדיט לאתר המפה. התאמת המראה לשם ולצבעים של המוסד נעשית גם היא לפי הזמנה.</p>
 
   <h2>בקשת הצעה או תיאום</h2>
-  <p>כתבו את שם המוסד ומה דרוש. אחזור עם הצעה. הלחיצה פותחת הודעה מוכנה באפליקציית המייל, וצריך ללחוץ שם על שליחה.</p>
+  <p>כתבו את שם המוסד ומה דרוש. אחזור עם הצעה.</p>
   <form id="f">
+    <div class="hp" aria-hidden="true">
+      <label for="website">לא למלא</label>
+      <input id="website" name="website" tabindex="-1" autocomplete="off" value="">
+    </div>
     <label for="org">שם המוסד</label>
     <input id="org" required maxlength="150" autocomplete="organization">
     <label for="need">מה דרוש</label>
@@ -49,20 +57,35 @@
     <label for="contact">איך לחזור אליכם? <span class="opt">(לא חובה)</span></label>
     <input id="contact" maxlength="150" autocomplete="email" placeholder="אימייל או טלפון">
     <div class="note">פרטי הקשר ישמשו רק כדי לחזור אליכם בעניין הפנייה. לא נשתף אותם ולא נשתמש בהם לדבר אחר.</div>
-    <button type="submit">פתיחת הודעה במייל</button>
+    <p id="ok" class="note status" role="status" hidden>הבקשה התקבלה, אחזור אליכם בהקדם</p>
+    <p id="err" class="note status" role="alert" hidden>השליחה לא הצליחה. אפשר לכתוב ישירות אל <a href="mailto:baruchiro@gmail.com" dir="ltr">baruchiro@gmail.com</a>.</p>
+    <button type="submit">שליחת הפנייה</button>
   </form>
-  <p>אם לא נפתחה אפליקציה, אפשר לשלוח ישירות לכתובת: <a id="addr" href="mailto:baruchiro@gmail.com" dir="ltr">baruchiro@gmail.com</a></p>
   <footer>
     <p><small>המפה של <a href="https://www.baruchiro.com/" target="_blank" rel="noopener noreferrer">ברוך · <bdi dir="ltr">baruchiro.com</bdi></a>. הפניות דרך האתר.</small></p>
   </footer>
 </main>
 <script>
-document.getElementById('f').addEventListener('submit',function(e){
-  e.preventDefault();
-  var g=function(i){return document.getElementById(i).value.trim()};
-  var lines=['מוסד: '+g('org'),'מה דרוש: '+g('need')];
-  if(g('contact'))lines.push('יצירת קשר: '+g('contact'));
-  location.href='mailto:baruchiro@gmail.com?subject='+encodeURIComponent('פנייה ממוסד למפת ההיסטוריה')+'&body='+encodeURIComponent(lines.join('\n'));
-});
+(function(){
+  var ENDPOINT=(location.hostname==='localhost'||location.hostname==='127.0.0.1'||location.hostname==='::1'||location.hostname==='[::1]')
+    ?'http://'+location.hostname+':8787/request'
+    :'https://history-map-analytics.baruchiro.workers.dev/request';
+  var form=document.getElementById('f');
+  var ok=document.getElementById('ok');
+  var err=document.getElementById('err');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    ok.hidden=true;
+    err.hidden=true;
+    var btn=form.querySelector('button[type="submit"]');
+    btn.disabled=true;
+    var g=function(i){return document.getElementById(i).value.trim()};
+    var body={kind:'institution',org:g('org'),message:g('need'),contact:g('contact'),website:g('website')};
+    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){if(!r.ok)throw new Error('status');ok.hidden=false;form.reset();ok.scrollIntoView({block:'center'});})
+      .catch(function(){err.hidden=false;err.scrollIntoView({block:'center'});})
+      .then(function(){btn.disabled=false;});
+  });
+})();
 </script>
 </html>
