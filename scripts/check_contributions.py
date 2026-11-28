@@ -10,17 +10,25 @@ from event_lists import compile_lists, encoded
 
 MAX_FILES = 200
 MAX_SOURCE_BYTES = 65536
+LICENSE_NAMES = {'LICENSE', 'LICENSE.txt', 'LICENSE.md'}
 
 def check(root):
     root = Path(root)
     if not root.is_dir() or root.is_symlink():
         raise ValueError('lists must be a real directory')
     entries = sorted(root.iterdir())
-    if not entries or len(entries) > MAX_FILES:
+    data_files = []
+    for path in entries:
+        if path.name in LICENSE_NAMES:
+            if path.is_symlink() or not path.is_file():
+                raise ValueError('lists directory must contain only regular slug-named JSON files')
+            continue
+        data_files.append(path)
+    if not data_files or len(data_files) > MAX_FILES:
         raise ValueError('catalog requires 1..200 list files')
     catalog = {'schemaVersion': 1, 'lists': []}
     seen = set()
-    for path in entries:
+    for path in data_files:
         if path.is_symlink() or not path.is_file() or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,79}\.json', path.name):
             raise ValueError('lists directory must contain only regular slug-named JSON files')
         if path.stat().st_size > MAX_SOURCE_BYTES:

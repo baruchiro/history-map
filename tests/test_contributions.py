@@ -32,5 +32,10 @@ class ContributionTests(unittest.TestCase):
     def test_duplicate_json_key(self):
         p=self.write(); p.write_text('{"lists":[],"lists":[]}'); self.bad()
     def test_unrecognized_file(self): self.write('readme.md'); self.bad()
+    def test_license_notice_is_not_a_list(self):
+        self.write(); (self.root/'LICENSE.txt').write_text('CC BY 4.0\n')
+        self.assertEqual(len(check(self.root)['lists']),1)
+    def test_license_symlink_rejected(self):
+        self.write(); (self.root/'LICENSE.txt').symlink_to(self.root/'spaceflight-launches-sample.json'); self.bad()
 
 if __name__=='__main__': unittest.main()

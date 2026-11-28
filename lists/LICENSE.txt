@@ -1,0 +1,20 @@
+# License
+
+The event lists in this directory (`lists/*.json`) are licensed under the
+[Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/)
+(CC BY 4.0).
+
+You may share and adapt these lists for any purpose, including commercial use,
+as long as you give appropriate credit, provide a link to the license, and
+indicate if changes were made.
+
+Suggested attribution: event lists from https://history.baruchiro.com/ ,
+licensed CC BY 4.0.
+
+The compiled public catalog at `docs/site/catalog.json` is generated from
+these lists and is covered by the same license.
+
+This file does not license the software. Code in this repository remains
+AGPL-3.0-only; see the LICENSE file at the repository root. Historical borders
+in `docs/site/borders/` and cached Wikipedia excerpts stay under their own
+licenses.

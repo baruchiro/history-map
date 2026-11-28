@@ -28,6 +28,9 @@ jobs:
       - name: Run trusted unit tests and validate proposed JSON
         run: |
           python3 -m unittest discover -s trusted/tests -v
+          # The base validator rejects every non-JSON name. A CC BY notice is not list data.
+          # Remove only that notice, then validate every JSON file with the trusted base script.
+          find proposed/lists -maxdepth 1 -type f \( -name LICENSE -o -name LICENSE.txt -o -name LICENSE.md \) -delete
           python3 trusted/scripts/check_contributions.py proposed/lists
 # Deliberately no pull_request_target, secrets, cache, self-hosted runner,
 # installation, artifact execution, automatic merge or deployment.

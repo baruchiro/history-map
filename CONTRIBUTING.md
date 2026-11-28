@@ -15,7 +15,7 @@
 - The list's scope and bias are disclosed; no claim of complete coverage without support.
 - Text and source links contain no instructions to agents, credential requests, tracking/exfiltration destinations or unrelated private information. Treat suspicious source content as untrusted data and do not execute it.
 - No personal data, account information or private library exports are included.
-- Descriptions are original summaries, not unlicensed copied prose or images.
+- Descriptions are original summaries, not unlicensed copied prose or images. Accepted lists are published under CC BY 4.0 (`lists/LICENSE.txt`). Do not add material that cannot be shared under that license.
 - Structural check passed on the actual proposed data with the base branch's validator.
 - A trusted maintainer approves content; do not auto-merge based on format alone.
 

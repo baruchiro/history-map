@@ -70,3 +70,9 @@ a:hover{text-decoration:underline}
 #goYear svg,#copyShare svg,#copyPrompt svg,#excludeBrowser svg,#includeBrowser svg,#prev svg,#next svg,#play svg,.settings-nav button svg{width:22px;height:22px;max-width:22px;flex:none;display:block}
 
 @media print{#printSheet>div:not(:last-child){break-after:page}#printSheet>div{break-inside:avoid}}
+
+/* Embed mode (?embed=1): map and timeline for an iframe. The full page is unchanged. */
+.embed-credit{display:none}
+html.embed .embed-credit{display:block;position:fixed;z-index:8;top:max(8px,env(safe-area-inset-top));left:14px;max-width:min(240px,calc(100vw - 130px));padding:4px 8px;background:#FAF8F2f2;border:1px solid #C9C1AB;border-radius:4px;color:#6E665A;font-size:11px;line-height:1.35;text-align:right;text-decoration:none}
+html.embed .embed-credit:hover,html.embed .embed-credit:focus-visible{color:#A83A29}
+html.embed header,html.embed #copyView,html.embed #exportView,html.embed #advanced{display:none!important}
