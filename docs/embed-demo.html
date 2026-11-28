@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="דוגמה להטמעת המפה ההיסטורית: חלון וקוד להעתקה.">
+<title>הטמעת המפה | העולם על המפה</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#f7f5f0;color:#243c3a;margin:0;line-height:1.7}
+  main{max-width:860px;margin:auto;padding:24px 18px 64px}
+  a{color:#176c65;text-underline-offset:4px}
+  h1{font-size:clamp(28px,6vw,40px);line-height:1.25;margin:.45em 0 .3em}
+  h2{font-size:22px;line-height:1.35;margin:1.4em 0 .4em}
+  p{overflow-wrap:anywhere}
+  iframe{width:100%;height:640px;border:1px solid #dce2da;border-radius:12px;background:#f1ecdd}
+  textarea{width:100%;box-sizing:border-box;min-height:150px;font:13px/1.5 ui-monospace,monospace;direction:ltr;text-align:left;padding:12px;border:1px solid #b9c4bb;border-radius:12px;background:#fff;color:#243c3a}
+  button{font:inherit;font-weight:bold;margin-top:10px;padding:12px 18px;border:0;border-radius:12px;background:#176c65;color:#fff;cursor:pointer}
+  button:hover,button:focus-visible{background:#0f574f}
+  small{color:#5c6661}
+  #copyStatus:empty{display:none}
+  footer{margin-top:28px}
+</style>
+<main>
+  <nav><a href="./">חזרה למפה</a></nav>
+  <h1>הטמעת המפה באתר</h1>
+  <p>אפשר להציג את המפה ואת ציר הזמן בתוך עמוד או מסך תערוכה. הכתובת שומרת את השנה ואת הרשימות, כך שהמבקר רואה תצוגה מסוימת. למעלה נשאר קרדיט קטן אל האתר המלא.</p>
+  <iframe title="מפת היסטוריה: מלחמת העולם השנייה והשואה, 1942" src="./?embed=1#v=1&amp;y=1942&amp;lists=world-war-ii-and-holocaust-1933-1945" loading="lazy" referrerpolicy="no-referrer"></iframe>
+
+  <h2>קוד להעתקה</h2>
+  <p>מדביקים את הקוד בעמוד שלכם. אפשר להחליף את השנה ואת מזהי הרשימות לפי קישור תצוגה מהמפה: מוסיפים לפני הסולמית את הסימון <bdi dir="ltr">embed=1</bdi>.</p>
+  <textarea id="snippet" readonly rows="8" aria-label="קוד הטמעה להעתקה"></textarea>
+  <button type="button" id="copy">העתקת הקוד</button>
+  <p id="copyStatus" role="status"></p>
+  <p>אפשר לצרף קוד הפניה אנונימי לכתובת, אחרי סימן השאלה, בצורה <bdi dir="ltr">ref=museum-demo</bdi>. האותיות קטנות, עם ספרות ומקפים בלבד. הקוד נספר פעם אחת בכל טעינה, בלי שם ובלי פרטי קשר.</p>
+  <footer>
+    <p><small>המפה של <a href="https://www.baruchiro.com/" target="_blank" rel="noopener noreferrer">ברוך · <bdi dir="ltr">baruchiro.com</bdi></a>.</small></p>
+  </footer>
+</main>
+<script>
+var snippet='<iframe title="מפת היסטוריה" src="https://history.baruchiro.com/?embed=1#v=1&y=1942&lists=world-war-ii-and-holocaust-1933-1945" style="width:100%;height:640px;border:0" loading="lazy" referrerpolicy="no-referrer"></iframe>';
+var box=document.getElementById('snippet');
+box.value=snippet;
+document.getElementById('copy').addEventListener('click',function(){
+  var status=document.getElementById('copyStatus');
+  function selected(){box.focus();box.select();status.textContent='הקוד נבחר. השתמשו בהעתקה של הדפדפן.';}
+  if(!navigator.clipboard){selected();return;}
+  navigator.clipboard.writeText(snippet).then(function(){status.textContent='הקוד הועתק.';},selected);
+});
+</script>
+</html>

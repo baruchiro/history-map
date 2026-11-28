@@ -41,6 +41,19 @@ WHERE timestamp >= toDateTime('2026-11-18 00:00:00', 'Asia/Jerusalem')
   AND properties.internal_test = true
 GROUP BY event;
 
+-- Partner referral codes from ?ref= on the anonymous referral event.
+-- The value is a lowercase slug chosen by the partner. It is not a person, email, search or free-text field.
+-- Set the window after the referral event is released. Counts page loads, not people.
+SELECT properties.referral_id AS referral_id,
+       count() AS page_loads
+FROM events
+WHERE timestamp >= toDateTime('2026-11-28 00:00:00', 'Asia/Jerusalem')
+  AND event = 'history_map_referral'
+  AND properties.app = 'history-map'
+  AND (properties.internal_test IS NULL OR properties.internal_test != true)
+GROUP BY referral_id
+ORDER BY page_loads DESC;
+
 -- Coarse device class (phone/tablet/desktop) per page load. Events before the device_class release have none.
 -- Counts page loads, not people.
 SELECT properties.device_class AS device_class,

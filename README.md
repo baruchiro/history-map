@@ -76,7 +76,8 @@ Start with [AGENTS.md](AGENTS.md), the [principles folder](principles/), [projec
 
 The code in this repository is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only).
 
-Two datasets stay under their own licenses and are not covered by that code license:
+Three datasets stay under their own licenses and are not covered by that code license:
 
+- Event lists in [`lists/`](lists/LICENSE.txt) are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Share and adapt them with attribution. The compiled catalog at `docs/site/catalog.json` is generated from those lists and follows the same license.
 - Historical borders in `docs/site/borders/` remain [CC BY 4.0](docs/site/borders/LICENSE.txt), © the Cliopatria / Seshat Global History Databank authors. See `docs/site/borders/provenance.json` for the source revision. Keep that attribution if you reuse the site.
 - Cached Wikipedia lead excerpts in `docs/site/wikipedia-intros.json` remain CC BY-SA 4.0, with revision and retrieval metadata on each entry.

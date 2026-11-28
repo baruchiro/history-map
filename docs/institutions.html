@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="המפה ההיסטורית למוסדות: רשימות לפי הזמנה, הטמעה באתר או בתערוכה, מיתוג וסדנאות.">
+<title>למוסדות | העולם על המפה</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#f7f5f0;color:#243c3a;margin:0;line-height:1.7}
+  main{max-width:680px;margin:auto;padding:24px 18px 64px}
+  a{color:#176c65;text-underline-offset:4px}
+  h1{font-size:clamp(28px,6vw,40px);line-height:1.25;margin:.45em 0 .3em}
+  h2{font-size:22px;line-height:1.35;margin:1.4em 0 .4em}
+  p,li{overflow-wrap:anywhere}
+  ul{padding-inline-start:1.3em}
+  li{margin:.45em 0}
+  form{background:#fff;border:1px solid #dce2da;border-radius:18px;padding:20px;margin:18px 0}
+  label{display:block;font-weight:bold;margin:14px 0 4px}
+  input,textarea{width:100%;box-sizing:border-box;font:inherit;padding:11px 12px;border:1px solid #b9c4bb;border-radius:10px;background:#fff;color:inherit}
+  textarea{min-height:110px}
+  button{font:inherit;font-weight:bold;margin-top:18px;width:100%;padding:13px;border:0;border-radius:12px;background:#176c65;color:#fff;cursor:pointer}
+  button:hover,button:focus-visible{background:#0f574f}
+  small{color:#5c6661;display:block;margin-top:4px}
+  .note{background:#eef3ee;border-radius:12px;padding:12px 14px;font-size:15px}
+  .opt{font-weight:normal;color:#626e68}
+  footer{margin-top:28px}
+</style>
+<main>
+  <nav><a href="./">חזרה למפה</a></nav>
+  <h1>המפה למוסדות</h1>
+  <p>מוזיאונים, אתרי מורשת, מוציאים לאור של מפות וגופי חינוך בלתי פורמלי יכולים להתאים את המפה לקהל שלהם. העמוד הזה נפתח בכתובת ישירה.</p>
+
+  <h2>מה אפשר להזמין</h2>
+  <ul>
+    <li><strong>רשימות לפי הזמנה.</strong> נושא, תקופה ומקורות שנבדקים, ואחר כך תצוגה עם קישור לשנה ולרשימות שביקשתם.</li>
+    <li><strong>הטמעה באתר או בתערוכה.</strong> המפה וציר הזמן מוצגים בתוך העמוד או המסך שלכם, עם קרדיט קטן לאתר המפה. <a href="embed-demo.html">דוגמה להטמעה וקוד להעתקה</a>.</li>
+    <li><strong>מיתוג לפי זהות המוסד.</strong> גרסה עם השם והצבעים של המוסד, בלי הממשק הציבורי של האתר.</li>
+    <li><strong>סדנאות.</strong> מפגש לצוות או לקהל על קריאת זמן ומקום במפה, לפי התערוכה או הפרסום שלכם.</li>
+  </ul>
+  <p>ההטמעה הציבורית כוללת קרדיט גלוי לאתר המפה. התאמת המראה לשם ולצבעים של המוסד נעשית לפי הזמנה.</p>
+
+  <h2>בקשת הצעה או תיאום</h2>
+  <p>כתבו את שם המוסד ומה דרוש. אחזור עם הצעה. הלחיצה פותחת הודעה מוכנה באפליקציית המייל, וצריך ללחוץ שם על שליחה.</p>
+  <form id="f">
+    <label for="org">שם המוסד</label>
+    <input id="org" required maxlength="150" autocomplete="organization">
+    <label for="need">מה דרוש</label>
+    <textarea id="need" required maxlength="800" placeholder="למשל: רשימה לתערוכה, הטמעה באתר, מיתוג, או סדנה"></textarea>
+    <label for="contact">איך לחזור אליכם? <span class="opt">(לא חובה)</span></label>
+    <input id="contact" maxlength="150" autocomplete="email" placeholder="אימייל או טלפון">
+    <div class="note">פרטי הקשר ישמשו רק כדי לחזור אליכם בעניין הפנייה. לא נשתף אותם ולא נשתמש בהם לדבר אחר.</div>
+    <button type="submit">פתיחת הודעה במייל</button>
+  </form>
+  <p>אם לא נפתחה אפליקציה, אפשר לשלוח ישירות לכתובת: <a id="addr" href="mailto:baruchiro@gmail.com" dir="ltr">baruchiro@gmail.com</a></p>
+  <footer>
+    <p><small>המפה של <a href="https://www.baruchiro.com/" target="_blank" rel="noopener noreferrer">ברוך · <bdi dir="ltr">baruchiro.com</bdi></a>. הפניות דרך האתר.</small></p>
+  </footer>
+</main>
+<script>
+document.getElementById('f').addEventListener('submit',function(e){
+  e.preventDefault();
+  var g=function(i){return document.getElementById(i).value.trim()};
+  var lines=['מוסד: '+g('org'),'מה דרוש: '+g('need')];
+  if(g('contact'))lines.push('יצירת קשר: '+g('contact'));
+  location.href='mailto:baruchiro@gmail.com?subject='+encodeURIComponent('פנייה ממוסד למפת ההיסטוריה')+'&body='+encodeURIComponent(lines.join('\n'));
+});
+</script>
+</html>
