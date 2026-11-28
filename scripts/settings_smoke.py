@@ -21,7 +21,7 @@ with sync_playwright() as p:
   # Nearby-year is the only time mode; no cumulative toggle remains anywhere.
   assert page.locator('[data-range]').count()==0;assert page.locator('#window').is_checked()
   # The visible legend decodes each selected list's color/shape, and the creator credit links out.
-  assert page.locator('#legend .legend-item').count()>=2;assert page.locator('.site-credit a').get_attribute('href')=='https://www.baruchiro.com/'
+  assert page.locator('#legend .legend-item').count()>=2;assert page.locator('.site-credit a[href="https://www.baruchiro.com/"]').count()==1;assert page.locator('.site-credit a[href="teachers.html"]').count()==1;assert page.locator('#settings-content a[href="teachers.html"]').count()==1
   legend_color=page.locator('#legend .legend-mark').first.evaluate('(e)=>getComputedStyle(e).backgroundColor')
   tick_color=page.locator('.event-tick').first.evaluate('(e)=>getComputedStyle(e).backgroundColor')
   assert legend_color==tick_color,(legend_color,tick_color)
