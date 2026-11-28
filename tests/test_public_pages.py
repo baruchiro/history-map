@@ -40,7 +40,8 @@ class PublicPageTests(unittest.TestCase):
         self.assertIn('name="robots" content="noindex"', page)
         self.assertIn('mailto:baruchiro@gmail.com', page)
         self.assertIn('embed-demo.html', page)
-        for word in ['משרד החינוך', 'מענק', 'חינם', 'מחיר', '₪', 'Ministry', 'grant']:
+        self.assertIn('בתיאום', page)
+        for word in ['משרד החינוך', 'מענק', 'חינם', 'מחיר', '₪', 'Ministry', 'grant', 'הטמעה הציבורית', 'קוד להעתקה', 'בלי תשלום']:
             self.assertNotIn(word, page)
         parser = TextStart()
         parser.feed(page)
@@ -50,10 +51,12 @@ class PublicPageTests(unittest.TestCase):
         demo = (DOCS / 'embed-demo.html').read_text(encoding='utf-8')
         self.assertIn('name="robots" content="noindex"', demo)
         self.assertIn('dir="rtl"', demo)
-        self.assertIn('?embed=1', demo)
-        self.assertIn('history.baruchiro.com/?embed=1#v=1&y=1942', demo)
-        self.assertNotIn('institutions.html', demo)
-        for word in ['משרד החינוך', 'מענק', 'חינם', 'מחיר', 'Ministry']:
+        self.assertIn('institutions.html', demo)
+        self.assertIn('בתיאום', demo)
+        self.assertNotIn('<textarea', demo)
+        self.assertNotIn('העתקת הקוד', demo)
+        self.assertNotIn('?ref=', demo)
+        for word in ['משרד החינוך', 'מענק', 'חינם', 'מחיר', 'Ministry', 'קוד להעתקה']:
             self.assertNotIn(word, demo)
         parser = TextStart()
         parser.feed(demo)
@@ -62,10 +65,19 @@ class PublicPageTests(unittest.TestCase):
         self.assertIn('id="embedCredit"', index)
         self.assertIn('history.baruchiro.com', index)
         self.assertIn('get("embed")==="1"', index)
+        self.assertIn('id="embedBlocked"', index)
+        self.assertIn('הטמעת המפה זמינה למוסדות בתיאום מראש', index)
+        self.assertIn('target="_top"', index)
+        self.assertIn('https://history.baruchiro.com/institutions.html', index)
+        app = (DOCS / 'app.js').read_text(encoding='utf-8')
+        self.assertIn('site/embed-allowlist.json', app)
+        self.assertIn('HistoryEmbedGate', app)
+        allow = (DOCS / 'site' / 'embed-allowlist.json').read_text(encoding='utf-8')
+        self.assertEqual(__import__('json').loads(allow)['origins'], ['https://history.baruchiro.com'])
         for blocked in ['X-Frame-Options', 'frame-ancestors', 'top.location', 'parent.location']:
             self.assertNotIn(blocked, index)
-            self.assertNotIn(blocked, (DOCS / 'app.js').read_text(encoding='utf-8'))
-        for name in ['teachers.html', 'collections.html', 'index.html']:
+            self.assertNotIn(blocked, app)
+        for name in ['teachers.html', 'collections.html']:
             self.assertNotIn('institutions.html', (DOCS / name).read_text(encoding='utf-8'))
 
     def test_list_license_and_code_license_stay_separate(self):
