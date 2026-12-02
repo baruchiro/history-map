@@ -82,3 +82,4 @@ html.embed-blocked #embedBlocked a{font-weight:600}
 html.embed .embed-credit{display:block;position:fixed;z-index:8;top:max(8px,env(safe-area-inset-top));left:14px;max-width:min(240px,calc(100vw - 130px));padding:4px 8px;background:#FAF8F2f2;border:1px solid #C9C1AB;border-radius:4px;color:#6E665A;font-size:11px;line-height:1.35;text-align:right;text-decoration:none}
 html.embed .embed-credit:hover,html.embed .embed-credit:focus-visible{color:#A83A29}
 html.embed header,html.embed #copyView,html.embed #exportView,html.embed #advanced{display:none!important}
+.event-image{margin:12px 0 4px}.event-thumb{display:block;max-width:220px;max-height:170px;width:auto;height:auto;border:1px solid #DCD5C2;background:#fff}.event-image figcaption{font-size:11px;color:#6E665A;margin-top:4px}

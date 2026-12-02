@@ -139,6 +139,33 @@
                       "minimum": 1
                     }
                   }
+                },
+                "image": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "url",
+                    "credit",
+                    "rights"
+                  ],
+                  "description": "Optional thumbnail of the source item. Only for items whose source page shows a download button, a viewable scan and a public domain rights statement. Do not infer rights from age. The image is not under the list's CC BY 4.0 license.",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "maxLength": 500,
+                      "pattern": "^https://"
+                    },
+                    "credit": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "rights": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  }
                 }
               },
               "anyOf": [
