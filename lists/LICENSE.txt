@@ -18,3 +18,7 @@ This file does not license the software. Code in this repository remains
 AGPL-3.0-only; see the LICENSE file at the repository root. Historical borders
 in `docs/site/borders/` and cached Wikipedia excerpts stay under their own
 licenses.
+
+Images. An event may carry an optional `image` (url, credit, rights) that points
+to a thumbnail hosted by the source institution. The image is not part of the
+list and is not covered by CC BY 4.0. Its own credit and rights statement apply.

@@ -61,6 +61,14 @@ def wikipedia(value):
     require(type(value['pageId']) is int and value['pageId']>0, 'wikipedia: invalid pageId')
     return value
 
+def image(value):
+    require(type(value) is dict and set(value) == {'url','credit','rights'}, 'image: expected url/credit/rights')
+    source(value['url'])
+    require(len(value['url']) <= 500, 'image url too long')
+    text(value['credit'], 'image credit', 200)
+    text(value['rights'], 'image rights', 80)
+    return value
+
 def encoded(bundle):
     # Non-ASCII is kept as UTF-8, matching JSON.stringify byte accounting in the app.
     return json.dumps(bundle, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
@@ -80,7 +88,7 @@ def validate(bundle):
     event_ids = set()
     fields = {'id','year','date','title','place','lat','lon','layer','text','source','publisher'}
     for e in items:
-        require(type(e) is dict and fields <= set(e) <= fields | {'wikipedia','endYear','month'}, 'event: invalid fields')
+        require(type(e) is dict and fields <= set(e) <= fields | {'wikipedia','endYear','month','image'}, 'event: invalid fields')
         text(e['id'], 'event id', 200)
         require(e['id'].startswith('custom-') and e['id'] not in event_ids, 'duplicate or invalid event id')
         event_ids.add(e['id'])
@@ -91,6 +99,7 @@ def validate(bundle):
         text(e['text'], 'text', 1200, empty='wikipedia' in e)
         source(e['source'])
         if 'wikipedia' in e: wikipedia(e['wikipedia'])
+        if 'image' in e: image(e['image'])
     require(len(encoded(bundle).encode('utf-8')) <= LIMIT, 'bundle exceeds 14500-byte map storage limit')
     return bundle
 
@@ -120,7 +129,8 @@ def compile_lists(data):
         bundle['collections'].append({'id':layer, 'name':li['title']})
         for raw in li['events']:
             required = {'year','title','place','lat','lon','source','publisher'}
-            require(type(raw) is dict and required <= set(raw) <= required | {'text','date','uncertainty','wikipedia','endYear','month'}, 'source event: invalid fields')
+            require(type(raw) is dict and required <= set(raw) <= required | {'text','date','uncertainty','wikipedia','endYear','month','image'}, 'source event: invalid fields')
+            if 'image' in raw: image(raw['image'])
             e = dict(raw)
             require('text' in e or 'wikipedia' in e, 'text or wikipedia required')
             e.setdefault('text','')

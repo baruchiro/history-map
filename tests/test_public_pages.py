@@ -80,6 +80,14 @@ class PublicPageTests(unittest.TestCase):
         for name in ['teachers.html', 'collections.html']:
             self.assertNotIn('institutions.html', (DOCS / name).read_text(encoding='utf-8'))
 
+    def test_event_image_is_https_only_and_not_cc_by(self):
+        app = (DOCS / 'app.js').read_text(encoding='utf-8')
+        self.assertIn('function imageBlock', app)
+        self.assertIn("u.protocol!=='https:'", app)
+        self.assertIn('CC BY 4.0', app[app.index('function imageBlock'):app.index('function candidates')])
+        notice = (ROOT / 'lists' / 'LICENSE.txt').read_text(encoding='utf-8')
+        self.assertIn('Images', notice)
+
     def test_list_license_and_code_license_stay_separate(self):
         notice = (ROOT / 'lists' / 'LICENSE.txt').read_text(encoding='utf-8')
         self.assertIn('CC BY 4.0', notice)

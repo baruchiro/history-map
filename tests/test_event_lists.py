@@ -54,6 +54,29 @@ class ListsTests(unittest.TestCase):
     def test_dangling_layer(self):
         b=compile_lists(self.data); b['items'][0]['layer']='list-missing'
         with self.assertRaises(ValueError): validate(b)
+    def image(self):
+        return {'url':'https://iiif.example.org/item/full/!400,400/0/default.jpg','credit':'Example library. Public domain.','rights':'Public domain'}
+    def test_image_accepted_and_kept(self):
+        self.event()['image']=self.image()
+        item=compile_lists(self.data)['items'][0]
+        self.assertEqual(item['image'],self.image())
+        validate(compile_lists(self.data))
+    def test_image_does_not_change_event_identity(self):
+        before=compile_lists(copy.deepcopy(self.data))['items'][0]['id']
+        self.event()['image']=self.image()
+        self.assertEqual(compile_lists(self.data)['items'][0]['id'],before)
+    def test_image_must_be_https_without_credentials(self):
+        for url in ['http://example.org/a.jpg','https://user@example.org/a.jpg','javascript:alert(1)']:
+            self.event()['image']=dict(self.image(),url=url); self.bad()
+    def test_image_requires_exact_fields(self):
+        i=self.image(); del i['rights']; self.event()['image']=i; self.bad()
+        self.event()['image']=dict(self.image(),extra='x'); self.bad()
+        self.event()['image']=dict(self.image(),credit=''); self.bad()
+        self.event()['image']='https://example.org/a.jpg'; self.bad()
+    def test_image_validated_in_compiled_bundle(self):
+        self.event()['image']=self.image()
+        b=compile_lists(self.data); b['items'][0]['image']['url']='http://example.org/a.jpg'
+        with self.assertRaises(ValueError): validate(b)
     def test_two_lists_comparison(self):
         other=copy.deepcopy(self.data['lists'][0]); other['key']='another-list'
         self.data['lists'].append(other)
