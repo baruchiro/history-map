@@ -203,7 +203,7 @@ def run(promote, source):
     require(os.environ.get('GITHUB_REPOSITORY') == REPOSITORY
             and os.environ.get('GITHUB_REF') == 'refs/heads/master'
             and re.fullmatch('[0-9a-f]{40}', sha), 'Release is limited to this repository and master')
-    trusted_sha = os.environ.get('SHARE_PREVIEW_RELEASE_ON_WORKERS_FREE', '')
+    trusted_sha = os.environ.get('SHARE_PREVIEW_TRUSTED_RELEASE_SHA', '')
     require(re.fullmatch('[0-9a-f]{40}', trusted_sha), 'A trusted release revision is not enabled by the owner')
     own_sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     require(own_sha == trusted_sha, 'Release checkout must match the owner-pinned revision')

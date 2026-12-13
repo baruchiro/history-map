@@ -59,23 +59,36 @@ jobs:
   release:
     if: >-
       github.repository == 'baruchiro/history-map' && github.ref == 'refs/heads/master' &&
-      vars.SHARE_PREVIEW_RELEASE_ON_WORKERS_FREE != '' &&
       (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.workers-free-confirmed))
     needs: check
+    environment: share-preview-production
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Validate the owner-pinned release revision before checkout
+      - name: Require the protected release pin and opt-in before automatic releases
+        id: gate
         env:
-          RELEASE_SHA: ${{ vars.SHARE_PREVIEW_RELEASE_ON_WORKERS_FREE }}
-        run: '[[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]'
+          RELEASE_SHA: ${{ secrets.SHARE_PREVIEW_TRUSTED_RELEASE_SHA }}
+          AUTO_RELEASE: ${{ secrets.SHARE_PREVIEW_AUTO_ACTIVATE }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push && "$AUTO_RELEASE" != true ]]; then
+            echo 'Automatic release is off; manual staging and activation are separate.'
+            exit 0
+          fi
+          if [[ ! "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'No valid reviewed release revision in the protected preview environment.'
+            exit 1
+          fi
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
       - name: Check out the trusted release implementation
+        if: steps.gate.outputs.ready == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ vars.SHARE_PREVIEW_RELEASE_ON_WORKERS_FREE }}
+          ref: ${{ secrets.SHARE_PREVIEW_TRUSTED_RELEASE_SHA }}
           path: trusted
           persist-credentials: false
       - name: Read only list data and the public catalog from this master revision
+        if: steps.gate.outputs.ready == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: catalog
@@ -84,23 +97,28 @@ jobs:
             /lists/
             /docs/site/catalog.json
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - if: steps.gate.outputs.ready == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Validate and bundle input using the trusted release implementation
+        if: steps.gate.outputs.ready == 'true'
         run: python3 trusted/scripts/sync_share_preview_catalog.py --verify-source --source catalog
-      - run: npm ci --no-audit --no-fund
+      - if: steps.gate.outputs.ready == 'true'
+        run: npm ci --no-audit --no-fund
         working-directory: trusted/workers/share-preview-pilot
-      - run: npm run check
+      - if: steps.gate.outputs.ready == 'true'
+        run: npm run check
         working-directory: trusted/workers/share-preview-pilot
         env:
           SHARE_PREVIEW_PUBLIC_CATALOG: ${{ github.workspace }}/catalog/docs/site/catalog.json
           WRANGLER_SEND_METRICS: 'false'
       - name: Stage and optionally activate this exact version
+        if: steps.gate.outputs.ready == 'true'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          SHARE_PREVIEW_RELEASE_ON_WORKERS_FREE: ${{ vars.SHARE_PREVIEW_RELEASE_ON_WORKERS_FREE }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.SHARE_PREVIEW_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.SHARE_PREVIEW_ACCOUNT_ID }}
+          SHARE_PREVIEW_TRUSTED_RELEASE_SHA: ${{ secrets.SHARE_PREVIEW_TRUSTED_RELEASE_SHA }}
           PROMOTE: ${{ github.event_name == 'push' || inputs.activate }}
           WRANGLER_SEND_METRICS: 'false'
         run: |

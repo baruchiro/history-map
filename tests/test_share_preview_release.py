@@ -60,7 +60,7 @@ class ShareReleaseTests(unittest.TestCase):
 
     def test_public_catalog_mismatch_stops_before_upload(self):
         env = {'GITHUB_REPOSITORY': release.REPOSITORY, 'GITHUB_SHA': '1' * 40,
-               'GITHUB_REF': 'refs/heads/master', 'SHARE_PREVIEW_RELEASE_ON_WORKERS_FREE': '2' * 40}
+               'GITHUB_REF': 'refs/heads/master', 'SHARE_PREVIEW_TRUSTED_RELEASE_SHA': '2' * 40}
         with patch.dict(release.os.environ, env, clear=True), patch.object(release, 'Cloudflare'), \
              patch.object(release, 'public_fetch', return_value=b'wrong catalog'), \
              patch.object(release.time, 'sleep'), patch.object(release.subprocess, 'check_output', side_effect=['2' * 40, '1' * 40]), \
