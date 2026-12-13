@@ -38,4 +38,4 @@ This does not publish or send the link. The same code accepts any known public v
 
 Sources: https://developers.cloudflare.com/browser-run/limits/ · https://developers.cloudflare.com/browser-run/quick-actions/screenshot-endpoint/ · https://developers.cloudflare.com/browser-run/reference/configuration/ · https://developers.cloudflare.com/workers/platform/limits/
 
-Map/data derived from https://github.com/baruchiro/history-map at `31a6f148fbf2a12caf56aa1f3e635ae4925a7bab`. Coastlines: Natural Earth (public domain). Borders: Cliopatria, Ed Chalstrey, James Bennett and Seshat Global History Databank, CC BY 4.0; projected and simplified as described in `assets/GEOGRAPHY.md`. The bundled Hebrew fonts' notices are in `assets/FONT-LICENSE.txt`.
+Map/data derived from https://github.com/baruchiro/history-map at `d9805944b858c6154277e9198ef24eeb4bd9ab75`. Coastlines: Natural Earth (public domain). Borders: Cliopatria, Ed Chalstrey, James Bennett and Seshat Global History Databank, CC BY 4.0; projected and simplified as described in `assets/GEOGRAPHY.md`. The bundled Hebrew fonts' notices are in `assets/FONT-LICENSE.txt`.

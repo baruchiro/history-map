@@ -2,7 +2,7 @@ import contract from './preview-contract.cjs';
 import codec from './view-state.js';
 import policy from './analytics.js';
 import eventTime from './event-time.js';
-const VERSION='31a6f148-p1';
+const VERSION='d9805944-p1';
 let catalog,genericPng;
 let renderActive=false,lastStart=0;
 export default {async fetch(req,env){
