@@ -1,0 +1,59 @@
+name: Check or deploy the same-host map share overlay
+on:
+  pull_request:
+    paths:
+      - 'docs/share/**'
+      - 'docs/share-link.js'
+      - 'docs/view-state.js'
+      - 'workers/share-preview-pilot/**'
+      - '.github/workflows/share-preview-overlay.yml'
+  workflow_dispatch:
+    inputs:
+      workers-free-confirmed:
+        description: 'The intended account is on Workers Free; deploy the overlay with no routes'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: history-map-share-preview-overlay-${{ github.event_name }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: workers/share-preview-pilot
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: node --test test/share-overlay.test.mjs
+      - run: npx wrangler deploy --dry-run --config wrangler.share-overlay.toml --outdir .dry-run
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+      - name: First deploy only, with no live routes
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.workers-free-confirmed }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || exit 1
+          name='history-map-share-overlay'
+          grep -qx "name = \"${name}\"" wrangler.share-overlay.toml
+          grep -qx 'workers_dev = false' wrangler.share-overlay.toml
+          grep -qx 'preview_urls = false' wrangler.share-overlay.toml
+          ! grep -E '^[[:space:]]*(routes?[[:space:]]*=|\[\[?routes?\b)' wrangler.share-overlay.toml || exit 1
+          curl -fsS --max-time 15 --output "$RUNNER_TEMP/overlay-scripts.json" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts"
+          jq -e --arg name "$name" '.success == true and (.result | type == "array") and all(.result[]; .id != $name)' "$RUNNER_TEMP/overlay-scripts.json" || exit 1
+          npx wrangler deploy --config wrangler.share-overlay.toml

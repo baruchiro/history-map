@@ -1,0 +1,9 @@
+# Deliberately no production route in the deployment config. Attach only after
+# the owner approves the DNS/proxy change and the Pages fallback is verified.
+name = "history-map-share-overlay"
+main = "src/share-overlay.mjs"
+compatibility_date = "2026-03-24"
+workers_dev = false
+preview_urls = false
+[observability]
+enabled = false
