@@ -1,3 +1,4 @@
+import {fetchShare} from './share-overlay.mjs';
 import contract from './preview-contract.cjs';
 import codec from './view-state.js';
 import policy from './analytics.js';
@@ -5,7 +6,7 @@ import eventTime from './event-time.js';
 const VERSION='d9805944-p1';
 let catalog,genericPng;
 let renderActive=false,lastStart=0;
-export default {async fetch(req,env){
+async function legacyFetch(req,env){
  const url=new URL(req.url);
  if(url.pathname!== '/s' && url.pathname!=='/card.png')return new Response('Not found',{status:404});
  if(!catalog){const r=await env.ASSETS.fetch(new URL('/site/catalog.json',req.url));if(!r.ok)return new Response('Preview unavailable',{status:503});catalog=await r.json();}
@@ -35,4 +36,13 @@ export default {async fetch(req,env){
  // Only used for validation errors and unavailable images. Small, fixed asset.
  if(!genericPng){const fallback=await env.ASSETS.fetch(new URL('/fallback.png',url));if(!fallback.ok)return new Response('Preview unavailable',{status:503});genericPng=await fallback.arrayBuffer();}
  return contract.makePreview({origin:url.origin,catalogVersion:VERSION,codec,catalog,policy,eventTime,raster,genericPng})(req);
+}
+export default {fetch(req,env){
+ const url=new URL(req.url);
+ if(url.origin==='https://history.baruchiro.com'){
+  // The only attached route will be /share/*. Relative browser scripts and
+  // the fallback image still come from GitHub Pages on this same hostname.
+  return fetchShare(req,fetch,target=>legacyFetch(new Request(target),env));
+ }
+ return legacyFetch(req,env);
 }};
