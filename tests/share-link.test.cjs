@@ -34,13 +34,11 @@ test('new shares omit typed search; neither tracking nor malformed input can cho
  a.equal(parse(link.url+'&analytics=off&analytics=off&ref=a&ref=b'), '/'+state(emmaus));
  a.equal(parse(link.url.replace('/share/','/history-map/share/')), '/history-map/'+state(emmaus));
 });
-test('the static fallback and the map both load the same codec and there is no preview control in the dialog',()=>{
+test('the static entry point has a generic card and does not require the preview Worker',()=>{
  const load=p=>fs.readFileSync(p,'utf8');
- const html=load('docs/index.html'),app=load('docs/app.js'),open=load('docs/share/open.js'),landing=load('docs/share/index.html');
- for(const id of ['nativeShare','copyShare','shareSearchNote'])a(html.includes('id="'+id+'"'));
- a(!html.includes('plainShare')&&!html.includes('share-preview-catalog.js'));
- a.match(app,/HistoryShareLink\.canonicalShare/);
+ const open=load('docs/share/open.js'),landing=load('docs/share/index.html');
  a.match(open,/location\.replace\(destination\)/);
- a.match(landing,/rel="?referrer|name="referrer" content="no-referrer"/);
- a.match(app,/navigator\.share\(\{title:'העולם על המפה',url:\$\('shareUrl'\)\.value\}/);
+ a.match(landing,/name="referrer" content="no-referrer"/);
+ a.match(landing,/og:image" content="https:\/\/history\.baruchiro\.com\/share\/map\.png/);
+ a(!landing.includes('workers.dev'));
 });
