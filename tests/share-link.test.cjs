@@ -42,3 +42,11 @@ test('the static entry point has a generic card and does not require the preview
  a.match(landing,/og:image" content="https:\/\/history\.baruchiro\.com\/share\/map\.png/);
  a(!landing.includes('workers.dev'));
 });
+test('the share dialog has one URL, common to native share and copy',()=>{
+ const html=fs.readFileSync('docs/index.html','utf8'), app=fs.readFileSync('docs/app.js','utf8');
+ for(const id of ['nativeShare','copyShare','shareSearchNote'])a(html.includes('id="'+id+'"'));
+ a(!html.includes('plainShare')&&!html.includes('share-preview-catalog.js'));
+ a.match(app,/HistoryShareLink\.canonicalShare/);
+ a.match(app,/navigator\.share\(\{title:'העולם על המפה',url:\$\('shareUrl'\)\.value\}/);
+ a.match(app,/navigator\.clipboard\.writeText\(\$\('shareUrl'\)\.value\)/);
+});
