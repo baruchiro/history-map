@@ -84,4 +84,4 @@ html.embed .embed-credit:hover,html.embed .embed-credit:focus-visible{color:#A83
 html.embed header,html.embed #copyView,html.embed #exportView,html.embed #advanced{display:none!important}
 .event-image{margin:12px 0 4px}.event-thumb{display:block;max-width:220px;max-height:170px;width:auto;height:auto;border:1px solid #DCD5C2;background:#fff}.event-image figcaption{font-size:11px;color:#6E665A;margin-top:4px}
 
-#plainShareOption{display:block;margin:0 0 12px;font-size:14px;line-height:1.4}#plainShare{margin-inline:0 4px}#nativeShare{margin:0 0 10px;min-height:44px;padding:6px 14px}
+#nativeShare{margin:0 0 10px;min-height:44px;padding:6px 14px}
