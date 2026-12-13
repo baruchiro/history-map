@@ -1,0 +1,110 @@
+name: Check and release the existing map share Worker
+on:
+  pull_request:
+    paths:
+      - 'lists/**'
+      - 'docs/site/catalog.json'
+      - 'docs/share/**'
+      - 'docs/share-link.js'
+      - 'docs/view-state.js'
+      - 'workers/share-preview-pilot/**'
+      - 'scripts/event_lists.py'
+      - 'scripts/check_contributions.py'
+      - 'scripts/sync_share_preview_catalog.py'
+      - 'tests/test_share_preview_release.py'
+      - '.github/workflows/share-preview-overlay.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'lists/**'
+      - 'docs/site/catalog.json'
+      - '.github/workflows/share-preview-overlay.yml'
+  workflow_dispatch:
+    inputs:
+      workers-free-confirmed:
+        description: 'Workers Free is confirmed for the existing share Worker'
+        required: true
+        type: boolean
+        default: false
+      activate:
+        description: 'Promote the checked catalog instead of only staging it'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('history-map-share-check-{0}', github.event.pull_request.number) || 'history-map-share-stage-existing-workflow_dispatch' }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Verify and bundle the published list catalog
+        run: python3 scripts/sync_share_preview_catalog.py --verify-source
+      - run: python3 -m unittest discover -s tests -p 'test_share_preview_release.py'
+      - run: npm ci --no-audit --no-fund
+        working-directory: workers/share-preview-pilot
+      - run: npm run check
+        working-directory: workers/share-preview-pilot
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+  release:
+    if: >-
+      github.repository == 'baruchiro/history-map' && github.ref == 'refs/heads/master' &&
+      vars.SHARE_PREVIEW_RELEASE_ON_WORKERS_FREE != '' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.workers-free-confirmed))
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Validate the owner-pinned release revision before checkout
+        env:
+          RELEASE_SHA: ${{ vars.SHARE_PREVIEW_RELEASE_ON_WORKERS_FREE }}
+        run: '[[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]'
+      - name: Check out the trusted release implementation
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ vars.SHARE_PREVIEW_RELEASE_ON_WORKERS_FREE }}
+          path: trusted
+          persist-credentials: false
+      - name: Read only list data and the public catalog from this master revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: catalog
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lists/
+            /docs/site/catalog.json
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Validate and bundle input using the trusted release implementation
+        run: python3 trusted/scripts/sync_share_preview_catalog.py --verify-source --source catalog
+      - run: npm ci --no-audit --no-fund
+        working-directory: trusted/workers/share-preview-pilot
+      - run: npm run check
+        working-directory: trusted/workers/share-preview-pilot
+        env:
+          SHARE_PREVIEW_PUBLIC_CATALOG: ${{ github.workspace }}/catalog/docs/site/catalog.json
+          WRANGLER_SEND_METRICS: 'false'
+      - name: Stage and optionally activate this exact version
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SHARE_PREVIEW_RELEASE_ON_WORKERS_FREE: ${{ vars.SHARE_PREVIEW_RELEASE_ON_WORKERS_FREE }}
+          PROMOTE: ${{ github.event_name == 'push' || inputs.activate }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$PROMOTE" == 'true' ]]; then args+=(--promote); fi
+          python3 trusted/workers/share-preview-pilot/release.py --source catalog "${args[@]}"
