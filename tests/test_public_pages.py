@@ -41,8 +41,12 @@ class PublicPageTests(unittest.TestCase):
         self.assertIn('mailto:baruchiro@gmail.com', page)
         self.assertIn('embed-demo.html', page)
         self.assertIn('בתיאום', page)
-        for word in ['משרד החינוך', 'מענק', 'חינם', 'מחיר', '₪', 'Ministry', 'grant', 'הטמעה הציבורית', 'קוד להעתקה', 'בלי תשלום']:
+        for word in ['משרד החינוך', 'מענק', 'Ministry', 'grant', 'הטמעה הציבורית', 'קוד להעתקה', 'בלי תשלום']:
             self.assertNotIn(word, page)
+        self.assertIn('<h2>מחירים</h2>', page)
+        self.assertIn('₪', page)
+        # The public price list permits free corrections, not free institutional services.
+        self.assertNotIn('חינם', page.replace('תיקון חינם של כל טעות', ''))
         parser = TextStart()
         parser.feed(page)
         self.assertEqual(parser.bad, [])
