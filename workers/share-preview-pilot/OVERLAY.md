@@ -12,8 +12,8 @@ GitHub Pages serves the exact shared public view at `/share/` even if this Worke
 
 ## Account-owner steps after approval, in this order
 
-1. Associate only `history.baruchiro.com/share/*` with `history-map-share-overlay` under Workers & Pages > the overlay Worker > Settings > Domains & Routes > Add > Route. Choose zone `baruchiro.com`, **Fail open**. If the UI requires proxying before it will accept the record, perform the DNS edit first, verify the ordinary map works through Cloudflare, then add the route. Do not choose **Custom Domain**, which would replace the existing origin binding.
-2. Under `baruchiro.com` > DNS > Records, edit only the existing CNAME `history` to toggle **DNS only** to **Proxied**. Keep the target `baruchiro.github.io`, record name, and other records as they are. Allow resolver caches to catch up.
+1. Under `baruchiro.com` > DNS > Records, edit only the existing CNAME `history` to toggle **DNS only** to **Proxied**. Keep the target `baruchiro.github.io`, record name, and other records as they are. Allow resolver caches to catch up and verify that the regular map and a direct `/share/` link still work before adding the route.
+2. Under Workers & Pages > the overlay Worker > Settings > Domains & Routes > Add > Route, choose zone `baruchiro.com` and associate only `history.baruchiro.com/share/*` with `history-map-share-overlay`. Set **Fail open** on that route. Do not choose **Custom Domain**, which would replace the existing origin binding.
 3. Verify HTTPS, home/map, CSS, JavaScript, catalog assets, an old hash link, an old `workers.dev` share, two distinct `/share/` cards and exact open states. Test paste previews without sending. Use fresh different view links if the client cached old generic cards and give cold screenshot tests at least 11 seconds apart. Verify a future/unsupported state still serves the static navigation page. Only then switch the share button, unless a generic-first release was approved.
 
 ## Rollback
