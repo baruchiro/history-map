@@ -10,7 +10,7 @@ s=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory
 threading.Thread(target=s.serve_forever,daemon=True).start()
 base='http://127.0.0.1:'+str(s.server_port)
 keys=['hellenistic-powers','judea-and-the-hasmoneans','maccabean-revolt-hanukkah']; space=['space-age-1957-1977','african-independence-1956-1977']; month=['nazi-seizure-of-power-1933-by-month'];
-cases=[('emmaus',-165,'383,82,94,68',keys,0,'custom-fcc3124a731bbc7ea35f',None,15,0),('tyre',-332,'373,70,120,70',keys,1,'custom-95f587954339a5ae0581',None,5,33),('sputnik',1957,'330,25,300,155',space,1,'custom-a6bef4cea60d273fc871',None,3,104),('march',1933,'330,42,110,66',month,0,'custom-2fa9065c9ab84ce9cd0b',3,3,0),('no-lists',1750,'0,0,720,360',[],0,None,None,0,0)]
+cases=[('first-print',1599,'336,60,114,64',['mussar-thought-books-first-print'],1,None,None,5,107),('emmaus',-165,'383,82,94,68',keys,0,'custom-fcc3124a731bbc7ea35f',None,15,0),('tyre',-332,'373,70,120,70',keys,1,'custom-95f587954339a5ae0581',None,5,33),('sputnik',1957,'330,25,300,155',space,1,'custom-a6bef4cea60d273fc871',None,3,104),('march',1933,'330,42,110,66',month,0,'custom-2fa9065c9ab84ce9cd0b',3,3,0),('no-lists',1750,'0,0,720,360',[],0,None,None,0,0)]
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
  p=subprocess.Popen(['google-chrome-stable','--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--remote-debugging-port=0','--user-data-dir='+tmp,'about:blank'],stderr=open('/tmp/hm-pilot-chrome.log','w'))
  try:

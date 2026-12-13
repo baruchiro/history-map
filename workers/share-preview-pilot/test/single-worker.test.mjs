@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import app from '../src/index.mjs';
 const files=new URL('../assets/',import.meta.url);
-const currentCatalog=fs.readFileSync(new URL('../../../docs/site/catalog.json',import.meta.url));
+const currentCatalog=fs.readFileSync(process.env.SHARE_PREVIEW_PUBLIC_CATALOG||new URL('../../../docs/site/catalog.json',import.meta.url));
 const assets=new Map(['site/catalog.json','fallback.png'].map(key=>['/'+key,fs.readFileSync(new URL(key,files))]));
 const env={ASSETS:{fetch:async u=>new Response(assets.get(u.pathname)||null,{status:assets.has(u.pathname)?200:404})},BROWSER:{quickAction:async()=>{throw Error('unavailable')}}};
 const old='https://history-map-share-pilot-dec13.baruchiro.workers.dev';
@@ -51,8 +51,22 @@ test('the first-print list has its own canonical preview, and old image URLs sti
   const state='y=1599&l=mussar-thought-books-first-print&b=1&a=336,60,114,64';
   const r=await isolated.fetch(new Request(map+'/share/?v=1&'+state),mock), html=await r.text();
   a.match(html,/og:title" content="1599"/); a.match(html,/ספרי מוסר ומחשבה/); a.ok(html.includes('/card.png?cv='+createHash('sha256').update(currentCatalog).digest('hex').slice(0,8)+'-p1'));
-  const oldImg=await isolated.fetch(new Request(old+'/card.png?cv=d9805944-p1&'+params),mock);
-  a.equal(oldImg.headers.get('Cache-Control'),'public, max-age=86400');
-  a.deepEqual(new Uint8Array(await oldImg.arrayBuffer()),png);
+  const cacheKeys=[];
+  const priorCaches=globalThis.caches;
+  globalThis.caches={default:{match:async key=>{cacheKeys.push(key.url);return new Response(png);}}};
+  try{
+   for(const revision of ['d9805944-p1','4816c376-p1','32d1559a-p1']){
+    const oldImg=await isolated.fetch(new Request(old+'/card.png?cv='+revision+'&'+params),mock);
+    a.equal(oldImg.headers.get('Cache-Control'),'public, max-age=86400');
+    a.deepEqual(new Uint8Array(await oldImg.arrayBuffer()),png);
+   }
+   a.equal(new Set(cacheKeys).size,1);
+   a.equal(new URL(cacheKeys[0]).searchParams.get('cv'),createHash('sha256').update(currentCatalog).digest('hex').slice(0,8)+'-p1');
+   for(const rejected of ['other','4816c376-p2','4816c376-p1&cv=4816c376-p1']){
+    const img=await isolated.fetch(new Request(old+'/card.png?cv='+rejected+'&'+params),mock);
+    a.equal(img.headers.get('cache-control'),'no-store');
+   }
+   a.equal(cacheKeys.length,3,'bad revisions must not get to the renderer/cache');
+  }finally{globalThis.caches=priorCaches;}
  }finally{globalThis.fetch=prior;}
 });
