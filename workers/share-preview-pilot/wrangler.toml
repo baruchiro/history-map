@@ -1,0 +1,14 @@
+name = "history-map-share-pilot-dec13"
+main = "src/index.mjs"
+compatibility_date = "2026-03-24"
+workers_dev = true
+preview_urls = false
+[assets]
+directory = "./assets"
+binding = "ASSETS"
+run_worker_first = ["/s", "/card.png"]
+html_handling = "none"
+[observability]
+enabled = false
+[browser]
+binding = "BROWSER"
