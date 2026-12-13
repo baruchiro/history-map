@@ -25,14 +25,14 @@ function metadata(state,eventTime){
  const clipped=state.titles.slice(0,5), more=state.titles.length-clipped.length;
  return {title:[state.eventTitle,date].filter(Boolean).join(' · ')||BRAND,desc:clipped.length?clipped.join(' · ')+(more?' · ועוד '+more+' רשימות':''):'לא נבחרו רשימות'};
 }
-function makePreview({origin,catalogVersion,codec,catalog,policy,eventTime,raster,genericPng}){
+function makePreview({origin,catalogVersion,legacyImageVersions=[],codec,catalog,policy,eventTime,raster,genericPng}){
  if(typeof catalogVersion!=='string'||!/^[-a-z0-9]{1,48}$/.test(catalogVersion))throw Error('expected catalog build key');
  const read=url=>{
   const copy=new URLSearchParams(url.search), queryBuild=copy.getAll('cv');copy.delete('cv');
   // Are provenance parameters valid? The existing attribution code decides;
   // they never become the image key or Open Graph strings.
   for(const key of ['ref','utm_source','utm_medium','utm_campaign','utm_content'])copy.delete(key);
-  if(url.pathname==='/card.png'&&(queryBuild.length!==1||queryBuild[0]!==catalogVersion))return null;
+  if(url.pathname==='/card.png'&&(queryBuild.length!==1||![catalogVersion,...legacyImageVersions].includes(queryBuild[0])))return null;
   if(url.pathname==='/s'&&queryBuild.length)return null;
   return publicShareState(expand(copy.toString()),catalog,codec);
  };

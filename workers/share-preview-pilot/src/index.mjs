@@ -3,7 +3,8 @@ import contract from './preview-contract.cjs';
 import codec from './view-state.js';
 import policy from './analytics.js';
 import eventTime from './event-time.js';
-const VERSION='d9805944-p1';
+const VERSION='4816c376-p1';
+const LEGACY_IMAGE_VERSIONS=['d9805944-p1'];
 let catalog,genericPng;
 let renderActive=false,lastStart=0;
 async function legacyFetch(req,env){
@@ -35,7 +36,7 @@ async function legacyFetch(req,env){
  };
  // Only used for validation errors and unavailable images. Small, fixed asset.
  if(!genericPng){const fallback=await env.ASSETS.fetch(new URL('/fallback.png',url));if(!fallback.ok)return new Response('Preview unavailable',{status:503});genericPng=await fallback.arrayBuffer();}
- return contract.makePreview({origin:url.origin,catalogVersion:VERSION,codec,catalog,policy,eventTime,raster,genericPng})(req);
+ return contract.makePreview({origin:url.origin,catalogVersion:VERSION,legacyImageVersions:LEGACY_IMAGE_VERSIONS,codec,catalog,policy,eventTime,raster,genericPng})(req);
 }
 export default {fetch(req,env){
  const url=new URL(req.url);
