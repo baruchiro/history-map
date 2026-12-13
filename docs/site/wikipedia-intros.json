@@ -884,6 +884,97 @@
       "license": "CC BY-SA 4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "method": "TextExtracts plain-text lead; first nonempty paragraph, max 1200 chars"
+    },
+    "he:25455": {
+      "language": "he",
+      "pageId": 25455,
+      "title": "אנטיוכוס הרביעי",
+      "sourceUrl": "https://he.wikipedia.org/wiki/%D7%90%D7%A0%D7%98%D7%99%D7%95%D7%9B%D7%95%D7%A1_%D7%94%D7%A8%D7%91%D7%99%D7%A2%D7%99",
+      "revisionId": 44357607,
+      "retrievedAt": "2026-12-13T10:31:01.182703+00:00",
+      "excerpt": "אנטיוכוס הרביעי (אפִּיפָנֶס) (ביוונית: Ἀντίοχος Ἐπιφανὴς, \"המתגלה\"; 215–164 לפנה\"ס) היה מלך הממלכה הסלאוקית בין השנים 175 ל-164 לפני הספירה. אנטיוכוס עלה לשלטון לאחר רצח אחיו, סלאוקוס הרביעי, ותוך כדי עקיפת בנו של סלאוקוס הרביעי ויורש העצר החוקי, דמטריוס הראשון.",
+      "modified": true,
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "method": "TextExtracts plain-text lead; first nonempty paragraph, max 1200 chars"
+    },
+    "he:94518": {
+      "language": "he",
+      "pageId": 94518,
+      "title": "מודיעים",
+      "sourceUrl": "https://he.wikipedia.org/wiki/%D7%9E%D7%95%D7%93%D7%99%D7%A2%D7%99%D7%9D",
+      "revisionId": 43348654,
+      "retrievedAt": "2026-12-13T10:31:01.325943+00:00",
+      "excerpt": "מודיעים או מודיעין (לימים מודיעין-מכבים-רעות) הייתה עיר קדומה בשפלת יהודה, כ-10 קילומטר ממזרח ללוד. עד היום אין קביעה חד משמעית לגבי הזיהוי הוודאי של העיר עצמה.",
+      "modified": true,
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "method": "TextExtracts plain-text lead; first nonempty paragraph, max 1200 chars"
+    },
+    "he:378116": {
+      "language": "he",
+      "pageId": 378116,
+      "title": "קרב אפולוניוס",
+      "sourceUrl": "https://he.wikipedia.org/wiki/%D7%A7%D7%A8%D7%91_%D7%90%D7%A4%D7%95%D7%9C%D7%95%D7%A0%D7%99%D7%95%D7%A1",
+      "revisionId": 43839751,
+      "retrievedAt": "2026-12-13T10:31:01.481987+00:00",
+      "excerpt": "קרב אפולוניוס (מוכר גם כקרב מעלה לבונה) היה הקרב הראשון שנערך בשנת 166 לפנה\"ס בין כוחותיו המורדים של יהודה המכבי לבין כוחות סדירים של הממלכה הסלאוקית. על הכוחות הסלאוקים פיקד אפולוניוס, מושל מחוז השומרון. הכוחות הסלאוקים נפלו למארב של המורדים. הקרב הסתיים במפלתם של הסלאוקים, ובמותו של אפולוניוס. הניצחון בקרב עודד מורדים להצטרף אל יהודה וסימן את העתיד.",
+      "modified": false,
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "method": "TextExtracts plain-text lead; first nonempty paragraph, max 1200 chars"
+    },
+    "he:44093": {
+      "language": "he",
+      "pageId": 44093,
+      "title": "קרב בית חורון (166 לפנה\"ס)",
+      "sourceUrl": "https://he.wikipedia.org/wiki/%D7%A7%D7%A8%D7%91_%D7%91%D7%99%D7%AA_%D7%97%D7%95%D7%A8%D7%95%D7%9F_(166_%D7%9C%D7%A4%D7%A0%D7%94%22%D7%A1)",
+      "revisionId": 43121019,
+      "retrievedAt": "2026-12-13T10:31:01.631739+00:00",
+      "excerpt": "קרב בית חורון שנערך בשנת 166 לפנה\"ס, במעלה בית חורון על אחת השלוחות הצפון-מערביות של הר יהודה, בין סירון והחיילים הסלאוקים לבין יהודה המכבי ואנשיו. היה זה הניסיון השני של האימפריה הסלאוקית לדכא את מרד החשמונאים. אך ניסיון זה כשל. הצבא הסלאוקי נפל למארב של המורדים בדרך הררית, קשה למעבר, הובס ונרדף.",
+      "modified": false,
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "method": "TextExtracts plain-text lead; first nonempty paragraph, max 1200 chars"
+    },
+    "he:82125": {
+      "language": "he",
+      "pageId": 82125,
+      "title": "קרב אמאוס",
+      "sourceUrl": "https://he.wikipedia.org/wiki/%D7%A7%D7%A8%D7%91_%D7%90%D7%9E%D7%90%D7%95%D7%A1",
+      "revisionId": 42413789,
+      "retrievedAt": "2026-12-13T10:31:01.783630+00:00",
+      "excerpt": "קרב אמאוס הוא הקרב השלישי בסדרת הקרבות בין החשמונאים לממלכה הסלאוקית במסגרת מרד החשמונאים שהתרחש בסתיו של שנת 165 לפנה\"ס ליד אמאוס. לאחר שתי מפלות של הצבא הסלאוקי, יצאו תלמי, ניקנור בן פטרוקלוס וגורגיאס, בראש צבא גדול וכוח עזר רב למבצע לדיכוי המרד, נגד יהודה ואנשיו. קרב אסטרטגי מזהיר זה גילה כישורים צבאיים מעולים אצל החשמונאים, והסתיים בניצחון מובהק של יהודה המקבי ואנשיו, שנשק ושלל רב נפל בחלקם.",
+      "modified": false,
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "method": "TextExtracts plain-text lead; first nonempty paragraph, max 1200 chars"
+    },
+    "he:270375": {
+      "language": "he",
+      "pageId": 270375,
+      "title": "קרב בית צור",
+      "sourceUrl": "https://he.wikipedia.org/wiki/%D7%A7%D7%A8%D7%91_%D7%91%D7%99%D7%AA_%D7%A6%D7%95%D7%A8",
+      "revisionId": 42388311,
+      "retrievedAt": "2026-12-13T10:31:01.933102+00:00",
+      "excerpt": "קרב בית צור, הקרב הרביעי בסדרת הקרבות של מרד החשמונאים, שנערך בשנת 164 לפנה\"ס, הוא העימות הישיר הראשון בין המורדים לדרג מדיני בכיר של האימפריה הסלאוקית. התערבות זו של הדרג הבכיר נבעה מכישלון המושלים המקומיים לדכא את המרד ולהחזיר את השקט ליהודה. הקרב הסתיים בניצחון החשמונאים, טיהור וחנוכת בית המקדש, והסכמה סלאוקית לתת ליהודים חופש דת.",
+      "modified": false,
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "method": "TextExtracts plain-text lead; first nonempty paragraph, max 1200 chars"
+    },
+    "he:3018": {
+      "language": "he",
+      "pageId": 3018,
+      "title": "חנוכה",
+      "sourceUrl": "https://he.wikipedia.org/wiki/%D7%97%D7%A0%D7%95%D7%9B%D7%94",
+      "revisionId": 44379930,
+      "retrievedAt": "2026-12-13T10:31:02.074571+00:00",
+      "excerpt": "חֲנֻכָּה (מכונה גם חַג הָאוּרִים, מיוונית: Φῶτα) הוא חג יהודי הנחגג במשך שמונה ימים, מכ\"ה בכסלו עד ב' בטבת או עד ג' בטבת. הוא אחד משני חגים (לצד פורים) שאינו מופיע בתורה, ואשר חז\"ל תיקנו בזמן בית המקדש השני, ומצוותיהם הם מדרבנן. מצווה לפרסם את ניסי החג באמצעות הדלקת נרות חנוכה, ולהודות על ניסי החג על ידי קריאת ההלל ואמירת \"על הניסים\" בתפילה ובברכת המזון. כמו כן ישנם בחג גם מנהגים רבים, כמו אכילת מאכלי חלב, וכן מאכלים רוויים בשמן, דמי חנוכה, להרבות בסעודה, ומשחק בסביבונים.",
+      "modified": true,
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "method": "TextExtracts plain-text lead; first nonempty paragraph, max 1200 chars"
     }
   }
 }
