@@ -1,12 +1,29 @@
-import json,sys,time,tempfile,subprocess,base64,threading
+import hashlib,json,sys,time,tempfile,subprocess,base64,threading
 from pathlib import Path
 from urllib.request import urlopen
-from urllib.parse import urlencode
+from urllib.parse import parse_qs,urlencode,urlsplit
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
-from functools import partial
 import websocket
 root=Path(__file__).resolve().parents[1]
-s=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=root/'assets'))
+bundled=(root/'assets/site/catalog.json').read_bytes()
+updated=json.loads(bundled)
+first=next(item for item in updated['lists'] if item['key']=='mussar-thought-books-first-print')
+first['key']='published-during-worker-runtime'
+first['title']+=' (קטלוג בדיקה חדש)'
+new_bytes=json.dumps(updated,ensure_ascii=False).encode()
+version=lambda raw:hashlib.sha256(raw).hexdigest()[:32]+'-p2'
+wrong_version='0'*32+'-p2'
+
+class PreviewServer(SimpleHTTPRequestHandler):
+ def __init__(self,*args):super().__init__(*args,directory=root/'assets')
+ def do_GET(self):
+  url=urlsplit(self.path)
+  if url.path!='/preview-catalog.json':return super().do_GET()
+  revision=parse_qs(url.query).get('cv',[None])[0]
+  raw=bundled if revision==version(bundled) else new_bytes
+  self.send_response(200);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(raw)
+
+s=ThreadingHTTPServer(('127.0.0.1',0),PreviewServer)
 threading.Thread(target=s.serve_forever,daemon=True).start()
 base='http://127.0.0.1:'+str(s.server_port)
 keys=['hellenistic-powers','judea-and-the-hasmoneans','maccabean-revolt-hanukkah']; space=['space-age-1957-1977','african-independence-1956-1977']; month=['nazi-seizure-of-power-1933-by-month'];
@@ -30,16 +47,31 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
      return r.get('result',{})
   def ev(expression):return c('Runtime.evaluate',expression=expression,returnByValue=True)['result'].get('value')
   c('Page.enable');c('Emulation.setDeviceMetricsOverride',width=1200,height=630,deviceScaleFactor=1,mobile=False)
-  for name,y,box,lists,b,e,m,pins,borders in cases:
-   q=dict(v=1,y=y,lists=','.join(lists),borders=b,map=box,mode='range');q.update({'event':e} if e else {});q.update({'m':m} if m else {})
-   c('Page.navigate',url=base+'/render.html?'+urlencode({'state':urlencode(q)}))
-   for _ in range(120):
-    r=ev('document.body?.dataset.preview');
-    if r in ['ready','failed']:break
+  def render(q,revision):
+   c('Page.navigate',url=base+'/render.html?'+urlencode({'state':urlencode(q),'cv':revision}))
+   for _ in range(140):
+    state=ev('[document.body?.dataset.preview,document.body?.dataset.catalog,typeof ownPreviewRequest === "string" ? ownPreviewRequest : null,typeof expectedCatalog === "string" ? expectedCatalog : null]');
+    if state[2:]==[urlencode(q),revision] and state[0] in ['ready','failed']:return state[:2]
     time.sleep(.05)
-   assert r=='ready', (name,r,ev('document.body?.innerText.slice(-600)'))
-   actual=ev('[document.querySelectorAll("#pins .pin").length,document.querySelectorAll("#borders path").length,document.querySelector(".preview-date").textContent]');assert actual[:2]==[pins,borders],(name,actual)
-   print(name,actual)
+   return None
+  def screenshot(name):
    if len(sys.argv)>1:
     o=Path(sys.argv[1]);o.mkdir(parents=True,exist_ok=True); (o/(name+'.png')).write_bytes(base64.b64decode(c('Page.captureScreenshot',format='png')['data']))
+  for name,y,box,lists,b,e,m,pins,borders in cases:
+   q=dict(v=1,y=y,lists=','.join(lists),borders=b,map=box,mode='range');q.update({'event':e} if e else {});q.update({'m':m} if m else {})
+   revision=version(bundled)
+   status=render(q,revision)
+   assert status==['ready',revision],(name,status,ev('document.body?.innerText.slice(-600)'))
+   actual=ev('[document.querySelectorAll("#pins .pin").length,document.querySelectorAll("#borders path").length,document.querySelector(".preview-date").textContent]');assert actual[:2]==[pins,borders],(name,actual)
+   print(name,actual);screenshot(name)
+  year=1599
+  q=dict(v=1,y=year,lists=first['key'],borders=1,map='336,60,114,64',mode='range')
+  assert render(q,version(new_bytes))==['ready',version(new_bytes)],ev('document.body?.innerText.slice(-600)')
+  assert ev('document.querySelector(".preview-legend")?.innerText.includes("קטלוג בדיקה חדש")')
+  print('new list appears in the actual card');screenshot('new-public-list')
+  q['y']=year+1
+  assert render(q,wrong_version)==['failed',None], 'a different digest must not satisfy the renderer selector'
+  q['y']=year+2;q['event']='custom-'+'0'*20
+  assert render(q,version(new_bytes))==['failed',None], 'a missing event must not produce ready art'
+  print('mismatched catalog and missing event fail closed')
  finally:p.terminate();p.wait()

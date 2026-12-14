@@ -12,15 +12,13 @@ const map='https://history.baruchiro.com';
 const landing=fs.readFileSync(new URL('../../../docs/share/index.html',import.meta.url),'utf8');
 const params='y=-588&l=tenth-tevet-five-events&b=1&a=400,79,90,104&e=custom-b27fd6bf152f5e7464da';
 const get=(url)=>app.fetch(new Request(url),env);
-test('the bundled catalog matches Pages and the image cache key derives from its bytes',()=>{
- a.deepEqual(assets.get('/site/catalog.json'),currentCatalog,'run python3 scripts/sync_share_preview_catalog.py');
- const version=createHash('sha256').update(currentCatalog).digest('hex').slice(0,8)+'-p1';
- a.match(fs.readFileSync(new URL('../src/index.mjs',import.meta.url),'utf8'),new RegExp(`const VERSION='${version}';`));
-});
+const json=bytes=>new Response(bytes,{headers:{'Content-Type':'application/json'}});
+const version=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,32)+'-p2';
 test('the same deployed script can serve canonical metadata and existing renderer URLs with no cross-Worker request',async()=>{
  const prior=globalThis.fetch; const calls=[];
  globalThis.fetch=async req=>{
-  const url=new URL(req.url);calls.push(url.pathname);a.equal(url.origin,map);
+  const url=new URL(req.url??req);calls.push(url.pathname);a.equal(url.origin,map);
+  if(url.pathname==='/site/catalog.json')return json(currentCatalog);
   if(url.pathname==='/share/')return new Response(landing,{headers:{'content-type':'text/html'}});
   if(url.pathname==='/share/open.js')return new Response('asset');
   throw Error('unexpected external fetch');
@@ -31,28 +29,68 @@ test('the same deployed script can serve canonical metadata and existing rendere
   const picture=oldHtml.match(/property="og:image" content="([^"<>]+)"/)[1].replaceAll('&amp;','&');
   const rich=await get(map+'/share/?v=1&'+params), richHtml=await rich.text();
   a.equal(rich.status,200);a(richHtml.includes('תחילת המצור על ירושלים'));a(richHtml.includes(picture.replaceAll('&','&amp;')));
-  a(richHtml.includes('src="open.js?v=1"'));a.deepEqual(calls,['/share/']);
+  a(richHtml.includes('src="open.js?v=1"'));a.deepEqual(calls,['/site/catalog.json','/share/']);
   const fresh=await get(map+'/share/?v=1&'+params.replace('tenth-tevet-five-events','list-not-in-pilot'));
   a.equal(await fresh.text(),landing);
   a.equal(await (await get(map+'/share/open.js')).text(),'asset');
   const image=await get(picture);a.equal(image.headers.get('cache-control'),'no-store');
   a.deepEqual(Buffer.from(await image.arrayBuffer()),assets.get('/fallback.png'));
-  a.deepEqual(calls,['/share/','/share/','/share/open.js']);
+  a.deepEqual(calls,['/site/catalog.json','/share/','/share/','/share/open.js']);
  }finally{globalThis.fetch=prior;}
 });
-test('the first-print list has its own canonical preview, and old image URLs still render',async()=>{
- const {default:isolated}=await import('../src/index.mjs?legacy-image-regression');
- const prior=globalThis.fetch;
- globalThis.fetch=async()=>new Response(landing,{headers:{'content-type':'text/html'}});
+test('publication updates metadata, pins the renderer to the same bytes, and invalidates removed state even on old URLs',async()=>{
+ const {default:isolated}=await import('../src/index.mjs?runtime-image-regression');
+ const prior=globalThis.fetch, priorNow=Date.now, priorCaches=globalThis.caches;
+ let now=1_000_000; Date.now=()=>now;
+ const get=url=>isolated.fetch(new Request(url),mock);
+ const list='mussar-thought-books-first-print', newList='test-published-list';
+ const baseline=JSON.parse(currentCatalog), data=JSON.parse(currentCatalog);
+ const latest=data.lists.find(l=>l.key===list);
+ latest.key=newList; latest.title='Newly published list';
+ const prefix='y=1599&b=1&a=336,60,114,64&l=';
+ const published=Buffer.from(JSON.stringify(data)), revision=version(published);
+ let served=Buffer.from(JSON.stringify(baseline)), imageRevision=version(served), screenshots=0;
+ const cached=new Map(), cacheReads=[];
+ globalThis.caches={default:{match:async request=>{
+  cacheReads.push(new URL(request.url).searchParams.get('cv'));return cached.get(request.url)?.clone();
+ },put:async(request,response)=>cached.set(request.url,response.clone())}};
+ globalThis.fetch=async input=>new URL(input.url??input).pathname==='/site/catalog.json'?json(served):new Response(landing,{headers:{'content-type':'text/html'}});
  const png=new Uint8Array(33), header=new DataView(png.buffer);
  header.setUint32(0,0x89504e47); header.setUint32(16,1200); header.setUint32(20,630);
- const mock={...env,BROWSER:{quickAction:async()=>new Response(png,{headers:{'content-type':'image/png'}})}};
+ const mock={...env,BROWSER:{quickAction:async(_,options)=>{
+  screenshots++;
+  a.equal(new URL(options.url).searchParams.get('cv'),imageRevision);
+  a.equal(options.waitForSelector.selector,`body[data-preview="ready"][data-catalog="${imageRevision}"]`);
+  const snapshot=await get(old+'/preview-catalog.json?cv='+imageRevision);
+  a.equal(snapshot.status,200);a.deepEqual(Buffer.from(await snapshot.arrayBuffer()),served);
+  return new Response(png,{headers:{'content-type':'image/png'}});
+ }}};
  try{
-  const state='y=1599&l=mussar-thought-books-first-print&b=1&a=336,60,114,64';
-  const r=await isolated.fetch(new Request(map+'/share/?v=1&'+state),mock), html=await r.text();
-  a.match(html,/og:title" content="1599"/); a.match(html,/ספרי מוסר ומחשבה/); a.ok(html.includes('/card.png?cv='+createHash('sha256').update(currentCatalog).digest('hex').slice(0,8)+'-p1'));
-  const oldImg=await isolated.fetch(new Request(old+'/card.png?cv=d9805944-p1&'+params),mock);
-  a.equal(oldImg.headers.get('Cache-Control'),'public, max-age=86400');
-  a.deepEqual(new Uint8Array(await oldImg.arrayBuffer()),png);
- }finally{globalThis.fetch=prior;}
+  const route=map+'/share/?v=1&'+prefix;
+  const initial=await (await get(route+list)).text();a.match(initial,/ספרי מוסר ומחשבה/);
+  const oldImage=initial.match(/property="og:image" content="([^"<>]+)"/)[1].replaceAll('&amp;','&');
+  a.equal(await (await get(route+newList)).text(),landing);
+  const priorVersion=imageRevision;
+  const stable=await get(old+'/card.png?cv='+priorVersion+'&'+params);a.equal(stable.headers.get('Cache-Control'),'public, max-age=90');
+  served=published; imageRevision=revision; now+=91_000;
+  const rich=await (await get(route+newList)).text();a.match(rich,/Newly published list/);a.ok(rich.includes('/card.png?cv='+revision));
+  const image=await get(old+'/card.png?cv='+revision+'&'+prefix+newList);
+  a.equal(image.headers.get('Cache-Control'),'public, max-age=90');
+  a.deepEqual(new Uint8Array(await image.arrayBuffer()),png);
+  const missing=await get(old+'/preview-catalog.json?cv='+version(Buffer.from(JSON.stringify(baseline))));a.equal(missing.status,404);
+  a.equal(await (await get(route+list)).text(),landing);
+  for(const url of [oldImage,old+'/card.png?cv=4816c376-p1&'+prefix+list]){
+   const removed=await get(url);
+   a.equal(removed.headers.get('Cache-Control'),'no-store');
+   a.deepEqual(Buffer.from(await removed.arrayBuffer()),assets.get('/fallback.png'));
+  }
+  now+=11_000;
+  const oldRuntimeValid=await get(old+'/card.png?cv='+priorVersion+'&'+params);
+  a.equal(oldRuntimeValid.headers.get('Cache-Control'),'no-store');
+  a.deepEqual(new Uint8Array(await oldRuntimeValid.arrayBuffer()),png);
+  const oldValid=await get(old+'/card.png?cv=d9805944-p1&'+params);
+  a.equal(oldValid.headers.get('Cache-Control'),'no-store');
+  a.deepEqual(new Uint8Array(await oldValid.arrayBuffer()),png);a.equal(screenshots,3);
+  a.deepEqual(cacheReads,[priorVersion,revision,revision,revision]);
+ }finally{globalThis.fetch=prior;Date.now=priorNow;globalThis.caches=priorCaches;}
 });

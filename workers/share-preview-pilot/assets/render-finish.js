@@ -13,7 +13,7 @@
   const raw=new URLSearchParams(ownPreviewRequest||'');
   const event=raw.get('event'), pinned=document.querySelector('#detail h2')?.textContent;
   const active=event&&all.find(e=>e.id===event)?.title;
-  if(active&&pinned!==active)throw Error('requested event is not active');
+  if(event&&(!active||pinned!==active))throw Error('requested event is not active');
   if(raw.get('map')!==svg.getAttribute('viewBox').replace(/\s+/g,','))throw Error('viewport differs');
   if(raw.get('y')!==String(year)|| (raw.get('m')||'')!==(monthMode?String(month):''))throw Error('date differs');
   if(raw.has('lists')&&[...chosenLists].join(',')!==raw.get('lists'))throw Error('lists differ');
@@ -29,6 +29,8 @@
   map.append(svg);
   const foot=add('footer','');foot.append(add('bdi','המפה של ברוך · history.baruchiro.com'),add('span','קווי חוף: Natural Earth'+(b?' · גבולות מקורבים: Cliopatria / Seshat (CC BY 4.0)':'')));frame.append(foot);
   document.body.replaceChildren(frame);await document.fonts.ready;
+  if(expectedCatalog&&loadedCatalog!==expectedCatalog)throw Error('catalog revision differs');
+  document.body.dataset.catalog=loadedCatalog;
   document.body.dataset.preview='ready';
  }catch(e){document.body.dataset.preview='failed';console.error('preview state unavailable',e);}
 })();
