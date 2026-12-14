@@ -33,7 +33,7 @@ export async function fetchShare(request,fetcher=fetch,rendererFetch=fetcher){
  const hash=new URL(local,site).hash;
  // No request header, visitor identifier, tracking or free text is sent to the renderer.
  try{
-  const response=await rendererFetch(new URL('/s?'+legacy.compact(hash),renderer),{signal:AbortSignal.timeout(1500),redirect:'error'});
+  const response=await rendererFetch(new URL('/s?'+legacy.compact(hash),renderer),{signal:AbortSignal.timeout(1500),redirect:'manual'});
   if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))return page;
   const meta=replacements(await response.text());if(!meta)return page;
   const html=await page.clone().text();
